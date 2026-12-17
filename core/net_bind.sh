@@ -305,9 +305,11 @@ net_check_local_bind() {
     local found_dev=""
     found_dev=$(net_find_iface_for_ip "$raw_ip")
     if [ -n "$found_dev" ]; then
-        return 0
+        [[ "$hint_iface" == auto || "$found_dev" == "$hint_iface" ]]
+        return $?
     fi
 
+    [[ "$hint_iface" == auto ]] || return 1
     # 兜底：若系统 ip 不支持 -o，使用普通 ip addr show 的边界正则校验
     "$NET_IP_CMD" addr show 2>/dev/null | awk -v tgt="$raw_ip" '
         ($1 == "inet" || $1 == "inet6") {

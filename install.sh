@@ -1,4 +1,9 @@
 #!/bin/bash
+# The monitor has no dependency on the upstream remote installer.
+if [[ ${SENTINEL_ALLOW_LEGACY_INSTALL:-no} != yes ]]; then
+    echo 'Legacy online installer disabled. See docs/monitor.md for local setup.' >&2
+    exit 2
+fi
 # ==========================================================
 # 脚本名称: install.sh (动态模块化终极引导入口)
 # 核心功能: 权限鉴定、沙盒创建、Ctrl+C 熔断保护、动态版本嗅探

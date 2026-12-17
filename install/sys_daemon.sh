@@ -224,16 +224,8 @@ EOF
         fi
 
         if [ "$IS_RESTRICTED_ALPINE" == "true" ]; then
-            echo -e "⚠️ 探测到受限的 LXC/OpenVZ Alpine 环境，系统自带 Cron 极易假死。"
-            echo -e "🔧 自动降维打击：启用 [自定义高可用死循环调度器] 接管全局任务..."
-            
-            rc-update del crond default >/dev/null 2>&1 || true
-            rc-service crond stop >/dev/null 2>&1 || true
-            pkill -9 crond >/dev/null 2>&1 || true
-            crontab -l 2>/dev/null | grep -v "ip_sentinel" > "${SECURE_TMP}/cron_clean" || true
-            [ -f "${SECURE_TMP}/cron_clean" ] && crontab "${SECURE_TMP}/cron_clean" >/dev/null 2>&1
-            rm -f "${SECURE_TMP}/cron_clean"
-
+            # The private scheduler owns only Sentinel. Leave other cron jobs running.
+            echo "Using private Sentinel scheduler, preserving system cron."
             cat > ${INSTALL_DIR}/core/sentinel_scheduler.sh << EOF
 #!/bin/bash
 while true; do
@@ -293,18 +285,7 @@ EOF
             
             [ -f "${SECURE_TMP}/cron_backup" ] && crontab "${SECURE_TMP}/cron_backup" >/dev/null 2>&1
             
-            if [ -d "/etc/crontabs" ] && [ -f "/var/spool/cron/crontabs/root" ]; then
-                cp -f /var/spool/cron/crontabs/root /etc/crontabs/root 2>/dev/null || true
-                chmod 600 /etc/crontabs/root 2>/dev/null || true
-            fi
-            
-            if command -v rc-service >/dev/null 2>&1; then
-                rc-service crond restart >/dev/null 2>&1 || crond -b >/dev/null 2>&1
-            else
-                pkill -9 crond 2>/dev/null || true
-                crond -b >/dev/null 2>&1 || true
-            fi
-            
+            # crontab installs and notifies cron. Do not restart the system daemon.
             rm -f "${SECURE_TMP}/cron_backup"
         fi
     fi
