@@ -4,3 +4,11 @@
 .env.d/
 *.env
 !*.env.example
+
+.cache/
+__pycache__/
+*.pyc
+.venv/
+/local/
+*.sqlite*
+*.db
