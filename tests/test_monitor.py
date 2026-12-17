@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from sentinel import history, monitor, probes, routes, transport
-from sentinel.__main__ import cycle
+from sentinel.__main__ import cycle, selected
 
 
 def sample(region="JP", ip="8.8.8.8"):
@@ -228,6 +228,25 @@ class RoutingTests(unittest.TestCase):
             download.assert_called_with("https://example.org/api/hosts", "testonly")
             if disabled:
                 self.assertEqual(monitor.check(tasks[0], self.cfg)[0]["status"], "panel_mismatch")
+
+    def test_selection_fails_closed(self):
+        tasks = [({"name": "a"}, None), ({"name": "b"}, None)]
+        self.assertEqual(selected(tasks, ["a"]), tasks[:1])
+        with self.assertRaises(ValueError):
+            selected(tasks, ["a", "c"])
+
+    def test_snapshot_disabled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "snapshot.json")
+            path.write_text(
+                json.dumps(
+                    [
+                        {"address": "8.8.8.8", "port": 443, "remark": "skip", "is_disabled": True},
+                        {"address": "1.1.1.1", "port": 443, "remark": "ok", "is_hidden": False},
+                    ]
+                )
+            )
+            self.assertEqual(routes.hosts({"snapshot": str(path)}), {("1.1.1.1", 443): "ok"})
 
     def test_implicit_direct(self):
         with self.assertRaises(ValueError):

@@ -1,0 +1,25 @@
+name: Egress monitor regression
+on:
+  push:
+    paths: ['sentinel/**', 'deploy/**', 'tests/**', 'core/*.sh', 'requirements.txt', '.github/workflows/monitor.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements.txt
+      - run: python -W error -m unittest discover -s tests -v
+      - run: bash tests/test_net_bind.sh && bash tests/test_report_stats.sh
+      - run: sh -n deploy/ip-sentinel-monitor.openrc

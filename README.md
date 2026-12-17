@@ -1,3 +1,22 @@
+# IP-Sentinel · 双栈出口监测
+
+这份 fork 增加了独立的只读监测入口。可以从一台电脑集中检查订阅中转后的实际出口，也可以在 Linux 节点按网卡或地址运行。Google 条款和 Play 分开采样，Gemini、YouTube 和 Cloudflare 作为独立信号记录。
+
+**[安装、配置和结果解读](docs/monitor.md)** · [直连示例](deploy/direct.example.json) · [订阅示例](deploy/subscription.example.json)
+
+先在虚拟环境安装 requirements.txt。准备好自己的 local/config.json 后运行以下命令。
+
+```sh
+python -m sentinel plan local/config.json
+python -m sentinel run local/config.json
+python -m sentinel report local/config.json
+```
+
+默认只写本地 SQLite 和 HTML，不调用旧版养护、远程控制或自动更新。可选接入 Remnawave 只读 Host 核对、Telegram 通知和独立后台服务。请勿将订阅、IP 历史、令牌或实际配置提交至公开仓库。
+
+<details>
+<summary>上游原始文档（在线安装链接指向上游，不用于本 fork 的监测功能）</summary>
+
 # 🛡️ IP-Sentinel (分布式 IP 哨兵集群)
 
 ![Agent Installs](https://img.shields.io/endpoint?url=https://ip-sentinel-count.samanthaestime296.workers.dev/stats/agent)
@@ -155,3 +174,5 @@ bash <(curl -sL https://raw.githubusercontent.com/hotyue/IP-Sentinel/legacy/core
 
 ### 📈 Stargazers over time
 ![Star History](https://raw.githubusercontent.com/hotyue/IP-Sentinel/main/data/star_history.svg?v=1)
+
+</details>

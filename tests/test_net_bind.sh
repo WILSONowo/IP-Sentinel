@@ -187,4 +187,8 @@ PREFIX_SNAP=$(printf '%s\n' "$MULTI_LOG" | awk -v rd="2026-12-07" -v lbl="[203.0
 [[ "$V6_SNAP" == *"区域发生漂移"* ]] || { echo "FAIL [v6 snapshot]: $V6_SNAP"; exit 1; }
 assert_eq "$PREFIX_SNAP" "" "prefix IP 203.0.113.1 must not match 203.0.113.10 snapshot"
 
+if net_build_curl_args "4|203.0.113.10|203.0.113.10|eth1" false; then
+    echo "FAIL: accepted source from a different interface"
+    exit 1
+fi
 echo "net_bind tests passed"

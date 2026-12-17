@@ -113,7 +113,7 @@ def observe(route, target):
     probes = {}
     for name, url in PROBES.items():
         row = parse(name, *route.get(url))
-        if name in ("terms", "play") and row.get("error") == "transport":
+        if name in ("terms", "play", "gemini") and row.get("error") == "transport":
             retry_url = (
                 "https://play.google.com/store/apps/details?id=com.android.chrome&hl=en"
                 if name == "play"

@@ -22,9 +22,19 @@ from .history import (
 from .monitor import plan, run
 
 
-def cycle(cfg, db, state):
+def selected(tasks, only):
+    if not only:
+        return tasks
+    subset = [(t, n) for t, n in tasks if t["name"] in only]
+    if {t["name"] for t, _ in subset} != set(only):
+        raise ValueError("selection not found")
+    return subset
+
+
+def cycle(cfg, db, state, only=None):
     tasks = plan(cfg)
-    rows = run(db, cfg, tasks)
+    chosen = selected(tasks, only)
+    rows = run(db, cfg, chosen)
     for row in rows:
         print(*cells(row), sep=" | ")
     if not rows:
@@ -37,7 +47,13 @@ def cycle(cfg, db, state):
         day = dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1)
         daily(db, day.isoformat())
         deliver(db, cfg["telegram"])
-    return int(len(latest) != len(active) or any(r["status"] != "match" for r in latest))
+    return int(
+        any(
+            by_key.get((t["name"], f), {}).get("status") != "match"
+            for t, _ in chosen
+            for f in t["families"]
+        )
+    )
 
 
 def main():
@@ -46,11 +62,16 @@ def main():
     parser.add_argument("config", type=Path)
     parser.add_argument("--day", help="UTC YYYY-MM-DD for report (default latest)")
     parser.add_argument("--json", action="store_true", help="report as JSON")
+    parser.add_argument(
+        "--only", action="append", help="limit plan/run/watch to an exact route name"
+    )
     args = parser.parse_args()
+    if args.only and args.mode not in ("run", "watch", "plan"):
+        parser.error("--only requires plan, run or watch")
     os.umask(0o077)
     cfg = json.loads(args.config.read_text(encoding="utf-8-sig"))
     if args.mode == "plan":
-        tasks = plan(cfg)
+        tasks = selected(plan(cfg), args.only)
         for t, node in tasks:
             print(
                 t["name"],
@@ -90,7 +111,7 @@ def main():
             lock.execute("BEGIN EXCLUSIVE")
             while True:
                 try:
-                    rc = cycle(cfg, db, state)
+                    rc = cycle(cfg, db, state, args.only)
                     if args.mode == "run":
                         return rc
                 except Exception as exc:

@@ -41,20 +41,21 @@ def cooling(db, name, family, now):
 def cells(row):
     p = row["probes"]
 
-    def region(key):
-        return p.get(key, {}).get("region") or "-"
+    def signal(key, field="region"):
+        probe = p.get(key, {})
+        return probe.get(field) or probe.get("error") or "-"
 
     return [
         row["name"],
         row["family"],
         row["expected"],
         row.get("exit") or "-",
-        region("terms"),
-        region("play"),
-        region("youtube"),
-        region("premium"),
-        p.get("gemini", {}).get("page") or "-",
-        region("cloudflare"),
+        signal("terms"),
+        signal("play"),
+        signal("youtube"),
+        signal("premium"),
+        signal("gemini", "page"),
+        signal("cloudflare"),
         row["status"],
     ]
 
