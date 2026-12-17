@@ -1,0 +1,10 @@
+[Unit]
+Description=IP-Sentinel IPv6 observation every six hours
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:15:00 UTC
+RandomizedDelaySec=2min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

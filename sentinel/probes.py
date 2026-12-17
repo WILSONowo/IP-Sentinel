@@ -75,7 +75,9 @@ def parse(name, status, body):
         end = body.rfind("</footer>")
         if end != -1:
             tail = body[max(0, end - 1200) : end]
-            labels = re.findall(r">([^<>()]{1,96})\s+\(English(?: \([^<>]*\))?\)</", tail)
+            labels = re.findall(
+                r">([^<>()]{1,96})\s+\(English(?: \([^<>]*\))?\)</", tail
+            )
             if len(labels) == 1:
                 row["region"] = country(labels[0])
     elif name == "gemini":
@@ -109,7 +111,7 @@ def verdict(probes, expected, family, public_ip=None):
     return "match" if terms == expected else "drift"
 
 
-def observe(route, target):
+def observe(route, target, *, stop_on_forbidden=False):
     probes = {}
     for name, url in PROBES.items():
         row = parse(name, *route.get(url))
@@ -122,11 +124,15 @@ def observe(route, target):
             row = parse(name, *route.get(retry_url))
             row["retried"] = True
         probes[name] = row
-        if row.get("error") == "challenge":
+        if row.get("error") == "challenge" or (
+            stop_on_forbidden and row["http"] == 403
+        ):
             break
         if (
             name == "cloudflare"
-            and verdict(probes, target["expected"], route.family, target.get("public_ip"))
+            and verdict(
+                probes, target["expected"], route.family, target.get("public_ip")
+            )
             == "wrong_exit"
         ):
             break

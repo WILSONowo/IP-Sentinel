@@ -14,6 +14,8 @@ python -m sentinel report local/config.json
 
 默认只写本地 SQLite 和 HTML，不调用旧版养护、远程控制或自动更新。可选接入 Remnawave 只读 Host 核对、Telegram 通知和独立后台服务。请勿将订阅、IP 历史、令牌或实际配置提交至公开仓库。
 
+[可选的日本 IPv6 自动纠偏试验](docs/correction.md) 通过独立的 systemd 定时任务启用。普通监测命令不会启动试验。地区偏好请求能否影响 Google 判区尚无保证。
+
 <details>
 <summary>上游原始文档（在线安装链接指向上游，不用于本 fork 的监测功能）</summary>
 

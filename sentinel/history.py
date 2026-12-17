@@ -101,7 +101,9 @@ def save(db, row, confirmations=2, cooldown=21600, notify=False):
 def records(db, day=None):
     if day:
         start = int(
-            dt.datetime.combine(dt.date.fromisoformat(day), dt.time(), dt.timezone.utc).timestamp()
+            dt.datetime.combine(
+                dt.date.fromisoformat(day), dt.time(), dt.timezone.utc
+            ).timestamp()
         )
         rows = db.execute(
             "SELECT payload FROM observations WHERE at>=? AND at<? ORDER BY id",
@@ -179,7 +181,7 @@ def trends(db, now, window=72 * 3600):
     ]
 
 
-def dashboard(path, rows, changes=None):
+def dashboard(path, rows, changes=None, trials=None):
     headers = [
         "UTC",
         "线路",
@@ -220,13 +222,40 @@ pre{line-height:1.65} </style><h1>IP-Sentinel 出口监测</h1>
         stamp = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(row["at"]))
         out.append(tr([stamp] + cells(row), "td", row["status"]))
     out.append("</table></section>")
+    if trials:
+        out.append(
+            "<h2>日本 IPv6 纠偏试验 · UTC</h2>"
+            "<p>HTTP 状态只记录请求结果。是否恢复请看后续无地区参数的条款和 Play 结果。</p>"
+            "<section><table>"
+        )
+        out.append(
+            tr(
+                [
+                    "线路",
+                    "阶段",
+                    "上次尝试",
+                    "响应",
+                    "最早可再试",
+                    "连续 JP 起点",
+                    "截止",
+                ],
+                "th",
+            )
+        )
+        for trial in trials:
+            out.append(tr(trial, "td"))
+        out.append("</table></section>")
     if changes:
         out.append("<h2>相邻 72 小时观测次数</h2><section><table>")
-        out.append(tr(["线路", "请求族", "出口", "预期", "前 72 小时", "最近 72 小时"], "th"))
+        out.append(
+            tr(["线路", "请求族", "出口", "预期", "前 72 小时", "最近 72 小时"], "th")
+        )
         for change in changes:
             values = [change[k] for k in ("name", "family", "exit", "expected")]
             for period in ("previous", "current"):
-                values.append(" ".join(f"{k}={v}" for k, v in change[period].items()) or "—")
+                values.append(
+                    " ".join(f"{k}={v}" for k, v in change[period].items()) or "—"
+                )
             out.append(tr(values, "td"))
         out.append("</table></section>")
     out.append("</html>")

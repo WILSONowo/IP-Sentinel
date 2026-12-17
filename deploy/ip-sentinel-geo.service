@@ -1,0 +1,32 @@
+[Unit]
+Description=IP-Sentinel isolated IPv6 Japan trial
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+WorkingDirectory=/opt/ip-sentinel-geo
+LoadCredential=routes.json:/etc/ip-sentinel-geo/routes.json
+StateDirectory=ip-sentinel-geo
+StateDirectoryMode=0700
+UMask=0077
+Environment=PYTHONPATH=/opt/ip-sentinel-geo/vendor
+ExecStart=/usr/bin/python3 -Bs -m sentinel.correction --activate
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET6 AF_NETLINK
+IPAddressDeny=any
+# Supply IPAddressAllow for each approved IPv6 /128 in a private drop-in.
+RestrictSUIDSGID=yes
+LimitCORE=0
+MemoryMax=192M
+CPUQuota=40%
+TasksMax=48
+TimeoutStartSec=6min
