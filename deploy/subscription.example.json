@@ -1,0 +1,8 @@
+{
+  "subscription":{"file":"local/profile.yaml","mihomo":"mihomo"},
+  "targets":[
+    {"pattern":"Tokyo [0-9]+(?:-v6)?","expected":"JP"},
+    {"proxy":"Relay West","expected":"US"}
+  ],
+  "policy":{"workers":2, "confirmations":2, "cooldown_seconds":21600, "retention_days":90}
+}

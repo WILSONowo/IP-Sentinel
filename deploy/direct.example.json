@@ -1,0 +1,8 @@
+{
+  "state_dir": "/var/lib/ip-sentinel-monitor",
+  "targets": [
+    {"name":"Tokyo", "expected":"JP", "families":["4","6","auto"]}
+  ],
+  "interval_seconds":21600,
+  "policy":{"workers":2, "confirmations":2, "cooldown_seconds":21600, "retention_days":90}
+}

@@ -1,0 +1,18 @@
+#!/sbin/openrc-run
+# Install as /etc/init.d/ip-sentinel-monitor and use rc-service ip-sentinel-monitor start.
+description="Read-only IP-Sentinel monitor"
+directory="/opt/ip-sentinel"
+command="/opt/ip-sentinel/.venv/bin/python"
+command_args="-u -B -m sentinel watch /etc/ip-sentinel-monitor/config.json"
+command_user="ip-sentinel-monitor:ip-sentinel-monitor"
+supervisor="supervise-daemon"
+respawn_delay=90
+umask=0077
+
+depend() {
+    need net
+}
+
+start_pre() {
+    checkpath --directory --mode 0700 --owner "$command_user" /var/lib/ip-sentinel-monitor
+}
